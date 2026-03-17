@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uren Invoer</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #ffffff;
+  --bg2: #f5f4f0;
+  --bg3: #eeecea;
+  --text: #1a1a18;
+  --text2: #6b6a65;
+  --text3: #9e9d97;
+  --border: rgba(0,0,0,0.12);
+  --border2: rgba(0,0,0,0.22);
+  --radius: 8px;
+  --radius-lg: 12px;
+  --font: system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1c1a;
+    --bg2: #252523;
+    --bg3: #2e2e2b;
+    --text: #e8e6df;
+    --text2: #9c9a92;
+    --text3: #6b6a64;
+    --border: rgba(255,255,255,0.1);
+    --border2: rgba(255,255,255,0.2);
+  }
+}
+
+body { font-family: var(--font); background: var(--bg3); color: var(--text); min-height: 100vh; }
+
+.app-shell { max-width: 900px; margin: 0 auto; padding: 0 16px 40px; }
+
+header { padding: 20px 0 0; margin-bottom: 20px; border-bottom: 0.5px solid var(--border); }
+header h1 { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 12px; }
+.tabs { display: flex; gap: 2px; }
+.tab { padding: 8px 16px; font-size: 14px; border: none; background: none; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: var(--font); }
+.tab.active { color: var(--text); border-bottom: 2px solid var(--text); font-weight: 500; }
+.tab:hover:not(.active) { color: var(--text); }
+
+.page { display: none; padding-top: 20px; }
+.page.active { display: block; }
+
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+@media (max-width: 600px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+.metric { background: var(--bg2); border-radius: var(--radius); padding: 14px; }
+.metric-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.metric-value { font-size: 20px; font-weight: 600; color: var(--text); }
+.metric-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+.card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.card-pad { padding: 16px 20px; }
+
+.section { margin-bottom: 20px; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.section-title { font-size: 14px; font-weight: 500; }
+
+table { width: 100%; border-collapse: collapse; }
+th { font-size: 12px; color: var(--text2); font-weight: 400; padding: 10px 12px; text-align: left; border-bottom: 0.5px solid var(--border); white-space: nowrap; }
+td { padding: 10px 12px; font-size: 13px; border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg2); }
+
+.badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+.b-blue   { background: #E6F1FB; color: #0C447C; }
+.b-teal   { background: #E1F5EE; color: #085041; }
+.b-amber  { background: #FAEEDA; color: #633806; }
+.b-coral  { background: #FAECE7; color: #712B13; }
+.b-green  { background: #EAF3DE; color: #27500A; }
+.b-purple { background: #EEEDFE; color: #3C3489; }
+.b-pink   { background: #FBEAF0; color: #72243E; }
+@media (prefers-color-scheme: dark) {
+  .b-blue   { background: #0C447C; color: #B5D4F4; }
+  .b-teal   { background: #085041; color: #9FE1CB; }
+  .b-amber  { background: #633806; color: #FAC775; }
+  .b-coral  { background: #712B13; color: #F5C4B3; }
+  .b-green  { background: #27500A; color: #C0DD97; }
+  .b-purple { background: #3C3489; color: #CECBF6; }
+  .b-pink   { background: #72243E; color: #F4C0D1; }
+}
+
+.btn { padding: 7px 14px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: transparent; color: var(--text); cursor: pointer; font-family: var(--font); }
+.btn:hover { background: var(--bg2); }
+.btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+.btn-primary:hover { opacity: 0.85; }
+.btn-sm { padding: 3px 10px; font-size: 12px; }
+.btn-danger { color: #A32D2D; border-color: rgba(240,149,149,0.5); }
+.btn-danger:hover { background: #FCEBEB; }
+.btn-group { display: flex; gap: 8px; align-items: center; }
+
+.form-grid { display: grid; gap: 12px; margin-bottom: 14px; }
+.fg2 { grid-template-columns: 1fr 1fr; }
+.fg3 { grid-template-columns: 1fr 1fr 1fr; }
+.fg4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+@media (max-width: 600px) {
+  .fg2, .fg3, .fg4 { grid-template-columns: 1fr 1fr; }
+}
+label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 4px; }
+input[type=text], input[type=number], input[type=date], select, textarea {
+  width: 100%; padding: 8px 10px; font-size: 13px; font-family: var(--font);
+  border: 0.5px solid var(--border2); border-radius: var(--radius);
+  background: var(--bg); color: var(--text); outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--text2); }
+textarea { height: 60px; resize: none; }
+
+.hint { font-size: 11px; color: var(--text3); }
+.saved-pill { font-size: 11px; color: #27500A; background: #EAF3DE; border-radius: 20px; padding: 2px 9px; display: none; }
+.preview { font-size: 12px; color: var(--text2); }
+
+.proj-bar-wrap { flex: 1; background: var(--bg3); border-radius: 4px; height: 8px; overflow: hidden; min-width: 40px; }
+.proj-bar { height: 8px; border-radius: 4px; }
+.tag-euro { font-size: 11px; background: #EAF3DE; color: #27500A; border-radius: 20px; padding: 2px 7px; }
+.tag-km   { font-size: 11px; background: #E6F1FB; color: #0C447C;  border-radius: 20px; padding: 2px 7px; }
+@media (prefers-color-scheme: dark) {
+  .tag-euro { background: #27500A; color: #C0DD97; }
+  .tag-km   { background: #0C447C; color: #B5D4F4; }
+}
+
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+.rel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.rel-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 4px; }
+hr.div { border: none; border-top: 0.5px solid var(--border); margin: 10px 0; }
+.empty { padding: 14px 12px; font-size: 13px; color: var(--text2); }
+
+.week-nav { display: flex; gap: 8px; align-items: center; }
+.week-nav span { font-size: 13px; color: var(--text2); padding: 0 4px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <h1>Uren invoer</h1>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('dashboard')">Dashboard</button>
+      <button class="tab" onclick="showTab('invoer')">Invoeren</button>
+      <button class="tab" onclick="showTab('projecten')">Projecten</button>
+      <button class="tab" onclick="showTab('relaties')">Relaties</button>
+    </div>
+  </header>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="page active">
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Uren deze week</div><div class="metric-value" id="m-week">0.0u</div><div class="metric-sub" id="m-week-pct">van 40u</div></div>
+      <div class="metric"><div class="metric-label">Omzet deze week</div><div class="metric-value" id="m-revenue">€0,00</div><div class="metric-sub">op tarieven</div></div>
+      <div class="metric"><div class="metric-label">Km deze week</div><div class="metric-value" id="m-km">0 km</div><div class="metric-sub" id="m-km-val">€0,00 vergoeding</div></div>
+      <div class="metric"><div class="metric-label">Omzet deze maand</div><div class="metric-value" id="m-month-rev">€0,00</div><div class="metric-sub" id="m-month-hrs">0.0u</div></div>
+    </div>
+    <div class="section">
+      <div class="section-header"><span class="section-title">Uren & omzet per project (deze week)</span></div>
+      <div class="card card-pad"><div id="proj-bars"><div class="empty">Voer uren in om hier een overzicht te zien.</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-header"><span class="section-title">Recente invoer</span></div>
+      <div class="card">
+        <table><thead><tr><th>Datum</th><th>Relatie</th><th>Project</th><th>Uren</th><th>Bedrag</th><th>Km</th><th>Omschrijving</th></tr></thead>
+        <tbody id="recent-log"><tr><td colspan="7" class="empty">Nog geen invoer.</td></tr></tbody></table>
+      </div>
+    </div>
+    <div class="btn-group" style="margin-top:12px;">
+      <button class="btn" onclick="exportCSV()">Exporteer als CSV ↓</button>
+    </div>
+  </div>
+
+  <!-- INVOER -->
+  <div id="tab-invoer" class="page">
+    <div class="card card-pad section">
+      <div class="form-grid fg4">
+        <div><label>Datum</label><input type="date" id="inp-date"></div>
+        <div><label>Relatie</label><select id="inp-relation" onchange="filterProjects()"></select></div>
+        <div><label>Project</label><select id="inp-project" onchange="onProjChange()"></select></div>
+        <div><label>Uren</label><input type="number" min="0" max="24" step="0.5" id="inp-hours" placeholder="0.0" oninput="updatePreview()"></div>
+      </div>
+      <div class="form-grid fg3">
+        <div><label>Uurtarief (€) <span class="hint" id="rate-hint"></span></label><input type="number" min="0" step="0.01" id="inp-rate" placeholder="0.00" oninput="updatePreview()"></div>
+        <div><label>Gereden km</label><input type="number" min="0" step="1" id="inp-km" placeholder="0" oninput="updatePreview()"></div>
+        <div><label>Km-tarief (€/km) <span class="hint" id="km-rate-hint"></span></label><input type="number" min="0" step="0.01" id="inp-km-rate" placeholder="0.23" oninput="updatePreview()"></div>
+      </div>
+      <div style="margin-bottom:14px;"><label>Omschrijving</label><textarea id="inp-desc" placeholder="Wat heb je gedaan?"></textarea></div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="addEntry()">Opslaan</button>
+        <span class="preview" id="entry-preview"></span>
+        <span class="saved-pill" id="saved-tag">Opgeslagen!</span>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Weekoverzicht</span>
+        <div class="week-nav">
+          <button class="btn" onclick="prevWeek()">← Vorige</button>
+          <span id="week-label"></span>
+          <button class="btn" onclick="nextWeek()">Volgende →</button>
+        </div>
+      </div>
+      <div class="card">
+        <table><thead><tr><th>Dag</th><th>Datum</th><th>Uren</th><th>Bedrag</th><th>Km</th><th>Projecten</th></tr></thead>
+        <tbody id="week-body"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTEN -->
+  <div id="tab-projecten" class="page">
+    <div class="card card-pad section">
+      <div class="section-title" style="margin-bottom:12px;">Nieuw project toevoegen</div>
+      <div class="form-grid fg4">
+        <div><label>Projectnaam</label><input type="text" id="proj-name-inp" placeholder="Bijv. Website redesign"></div>
+        <div><label>Relatie</label><select id="proj-rel-inp"></select></div>
+        <div><label>Standaard uurtarief (€)</label><input type="number" min="0" step="0.01" id="proj-rate-inp" placeholder="0.00"></div>
+        <div><label>Standaard km-tarief (€/km)</label><input type="number" min="0" step="0.01" id="proj-km-rate-inp" placeholder="0.23"></div>
+      </div>
+      <div class="form-grid fg2" style="max-width:300px;">
+        <div><label>Kleur</label>
+          <select id="proj-color-inp">
+            <option value="blue">Blauw</option><option value="teal">Groen</option><option value="amber">Amber</option>
+            <option value="coral">Koraal</option><option value="green">Limoen</option><option value="purple">Paars</option><option value="pink">Roze</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addProject()">+ Project toevoegen</button>
+    </div>
+    <div class="card">
+      <table><thead><tr><th>Project</th><th>Relatie</th><th>Uurtarief</th><th>Km-tarief</th><th>Totaal uren</th><th>Totaal omzet</th><th>Totaal km</th><th></th></tr></thead>
+      <tbody id="proj-table-body"></tbody></table>
+    </div>
+  </div>
+
+  <!-- RELATIES -->
+  <div id="tab-relaties" class="page">
+    <div class="card card-pad section">
+      <div class="section-title" style="margin-bottom:12px;">Nieuwe relatie toevoegen</div>
+      <div class="form-grid fg3">
+        <div><label>Naam</label><input type="text" id="rel-name-inp" placeholder="Bijv. Acme B.V."></div>
+        <div><label>Contactpersoon</label><input type="text" id="rel-contact-inp" placeholder="Bijv. Jan de Vries"></div>
+        <div><label>Kleur</label>
+          <select id="rel-color-inp">
+            <option value="blue">Blauw</option><option value="teal">Groen</option><option value="amber">Amber</option>
+            <option value="coral">Koraal</option><option value="purple">Paars</option><option value="pink">Roze</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addRelation()">+ Relatie toevoegen</button>
+    </div>
+    <div id="rel-cards-grid" class="rel-grid"></div>
+    <div id="rel-empty" class="empty" style="display:none;">Nog geen relaties aangemaakt.</div>
+  </div>
+</div>
+
+<script>
+const DAYS = ['Zondag','Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag'];
+const COLORS = {
+  blue:   { bar:'#378ADD', cls:'b-blue',   ab:'#B5D4F4', at:'#0C447C' },
+  teal:   { bar:'#1D9E75', cls:'b-teal',   ab:'#9FE1CB', at:'#085041' },
+  amber:  { bar:'#BA7517', cls:'b-amber',  ab:'#FAC775', at:'#633806' },
+  coral:  { bar:'#D85A30', cls:'b-coral',  ab:'#F5C4B3', at:'#712B13' },
+  green:  { bar:'#639922', cls:'b-green',  ab:'#C0DD97', at:'#27500A' },
+  purple: { bar:'#534AB7', cls:'b-purple', ab:'#CECBF6', at:'#3C3489' },
+  pink:   { bar:'#D4537E', cls:'b-pink',   ab:'#F4C0D1', at:'#72243E' },
+};
+
+let S = { relations:[], projects:[
+  {id:1,name:'Intern', color:'teal', relationId:null,rate:0,   kmRate:0},
+  {id:2,name:'Klant A',color:'blue', relationId:null,rate:85,  kmRate:0.23},
+  {id:3,name:'Klant B',color:'amber',relationId:null,rate:95,  kmRate:0.23},
+], entries:[], weekOffset:0 };
+
+function save() { localStorage.setItem('uren-app-v1', JSON.stringify(S)); }
+function load() { try { const d=localStorage.getItem('uren-app-v1'); if(d) S=JSON.parse(d); } catch(e){} }
+
+const nl = v => v.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtE = v => '€'+nl(v);
+function fmtDate(d) { return d.toISOString().split('T')[0]; }
+function fmtDis(d) { return d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'}); }
+function initials(n) { return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function weekDates(off) {
+  const now=new Date(), day=now.getDay();
+  const mon=new Date(now); mon.setDate(now.getDate()-(day===0?6:day-1)+off*7);
+  return Array.from({length:7},(_,i)=>{ const d=new Date(mon); d.setDate(mon.getDate()+i); return d; });
+}
+
+function showTab(name) {
+  ['dashboard','invoer','projecten','relaties'].forEach((n,i)=>{
+    document.querySelectorAll('.tab')[i].classList.toggle('active',n===name);
+    document.getElementById('tab-'+n).classList.toggle('active',n===name);
+  });
+  if(name==='dashboard') renderDashboard();
+  if(name==='invoer'){ populateRelSel(); renderWeek(); }
+  if(name==='projecten'){ populateProjRelSel(); renderProjTable(); }
+  if(name==='relaties') renderRelCards();
+}
+
+function populateRelSel() {
+  const sel=document.getElementById('inp-relation');
+  sel.innerHTML='<option value="">— Alle projecten —</option>'+S.relations.map(r=>`<option value="${r.id}">${r.name}</option>`).join('');
+  filterProjects();
+}
+function filterProjects() {
+  const rid=document.getElementById('inp-relation').value;
+  const list=rid?S.projects.filter(p=>String(p.relationId)===rid):S.projects;
+  const sel=document.getElementById('inp-project');
+  sel.innerHTML=list.length?list.map(p=>`<option value="${p.id}">${p.name}</option>`).join(''):'<option value="">Geen projecten</option>';
+  onProjChange();
+}
+function onProjChange() {
+  const p=S.projects.find(p=>p.id===parseInt(document.getElementById('inp-project').value));
+  if(p){
+    document.getElementById('inp-rate').value=p.rate||'';
+    document.getElementById('inp-km-rate').value=p.kmRate||'';
+    document.getElementById('rate-hint').textContent=p.rate?`standaard: ${fmtE(p.rate)}`:'';
+    document.getElementById('km-rate-hint').textContent=p.kmRate?`standaard: ${fmtE(p.kmRate)}`:'';
+  }
+  updatePreview();
+}
+function updatePreview() {
+  const h=parseFloat(document.getElementById('inp-hours').value)||0;
+  const r=parseFloat(document.getElementById('inp-rate').value)||0;
+  const k=parseFloat(document.getElementById('inp-km').value)||0;
+  const kr=parseFloat(document.getElementById('inp-km-rate').value)||0;
+  const t=h*r+k*kr;
+  document.getElementById('entry-preview').textContent=t>0?`Totaal: ${fmtE(t)}`:'';
+}
+
+function addEntry() {
+  const date=document.getElementById('inp-date').value;
+  const proj=parseInt(document.getElementById('inp-project').value);
+  const hours=parseFloat(document.getElementById('inp-hours').value)||0;
+  const rate=parseFloat(document.getElementById('inp-rate').value)||0;
+  const km=parseFloat(document.getElementById('inp-km').value)||0;
+  const kmRate=parseFloat(document.getElementById('inp-km-rate').value)||0;
+  const desc=document.getElementById('inp-desc').value.trim();
+  if(!date||(hours<=0&&km<=0)) return;
+  const p=S.projects.find(p=>p.id===proj);
+  S.entries.push({id:Date.now(),date,projectId:proj,relationId:p?.relationId||null,hours,rate,km,kmRate,desc});
+  save();
+  document.getElementById('inp-hours').value='';
+  document.getElementById('inp-km').value='';
+  document.getElementById('inp-desc').value='';
+  document.getElementById('entry-preview').textContent='';
+  const t=document.getElementById('saved-tag'); t.style.display='inline'; setTimeout(()=>t.style.display='none',2000);
+  renderWeek();
+}
+
+function populateProjRelSel() {
+  document.getElementById('proj-rel-inp').innerHTML='<option value="">Geen relatie</option>'+S.relations.map(r=>`<option value="${r.id}">${r.name}</option>`).join('');
+}
+function addProject() {
+  const name=document.getElementById('proj-name-inp').value.trim();
+  const relId=document.getElementById('proj-rel-inp').value;
+  const rate=parseFloat(document.getElementById('proj-rate-inp').value)||0;
+  const kmRate=parseFloat(document.getElementById('proj-km-rate-inp').value)||0;
+  const color=document.getElementById('proj-color-inp').value;
+  if(!name) return;
+  S.projects.push({id:Date.now(),name,color,relationId:relId?parseInt(relId):null,rate,kmRate});
+  document.getElementById('proj-name-inp').value='';
+  document.getElementById('proj-rate-inp').value='';
+  document.getElementById('proj-km-rate-inp').value='';
+  save(); populateProjRelSel(); renderProjTable();
+}
+function deleteProject(id) {
+  if(!confirm('Project verwijderen?')) return;
+  S.projects=S.projects.filter(p=>p.id!==id);
+  S.entries=S.entries.filter(e=>e.projectId!==id);
+  save(); renderProjTable();
+}
+function addRelation() {
+  const name=document.getElementById('rel-name-inp').value.trim();
+  const contact=document.getElementById('rel-contact-inp').value.trim();
+  const color=document.getElementById('rel-color-inp').value;
+  if(!name) return;
+  S.relations.push({id:Date.now(),name,contact,color});
+  document.getElementById('rel-name-inp').value='';
+  document.getElementById('rel-contact-inp').value='';
+  save(); renderRelCards();
+}
+function deleteRelation(id) {
+  if(!confirm('Relatie verwijderen? Projecten worden losgekoppeld.')) return;
+  S.relations=S.relations.filter(r=>r.id!==id);
+  S.projects=S.projects.map(p=>p.relationId===id?{...p,relationId:null}:p);
+  save(); renderRelCards();
+}
+
+function prevWeek(){ S.weekOffset--; save(); renderWeek(); }
+function nextWeek(){ S.weekOffset++; save(); renderWeek(); }
+
+function renderWeek() {
+  const dates=weekDates(S.weekOffset);
+  document.getElementById('week-label').textContent=`${fmtDis(dates[0])} – ${fmtDis(dates[6])}`;
+  const tbody=document.getElementById('week-body');
+  tbody.innerHTML=dates.map(d=>{
+    const ds=fmtDate(d);
+    const de=S.entries.filter(e=>e.date===ds);
+    const hrs=de.reduce((s,e)=>s+e.hours,0);
+    const rev=de.reduce((s,e)=>s+(e.hours*e.rate)+(e.km*e.kmRate),0);
+    const km=de.reduce((s,e)=>s+(e.km||0),0);
+    const badges=[...new Set(de.map(e=>e.projectId))].map(pid=>{
+      const p=S.projects.find(p=>p.id===pid); if(!p) return '';
+      return `<span class="badge ${COLORS[p.color]?.cls||'b-blue'}">${p.name}</span>`;
+    }).join(' ');
+    const today=fmtDate(new Date())===ds;
+    return `<tr style="${today?'background:var(--bg2)':''}">
+      <td style="font-weight:${today?600:400}">${DAYS[d.getDay()]}</td>
+      <td style="color:var(--text2)">${fmtDis(d)}</td>
+      <td style="font-weight:500">${hrs>0?hrs.toFixed(1)+'u':'—'}</td>
+      <td>${rev>0?fmtE(rev):'—'}</td>
+      <td style="color:var(--text2)">${km>0?km+' km':'—'}</td>
+      <td>${badges||'<span style="color:var(--text3);font-size:12px;">—</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderDashboard() {
+  const wd=weekDates(0).map(fmtDate);
+  const we=S.entries.filter(e=>wd.includes(e.date));
+  const wHrs=we.reduce((s,e)=>s+e.hours,0);
+  const wRev=we.reduce((s,e)=>s+(e.hours*e.rate)+(e.km*e.kmRate),0);
+  const wKm=we.reduce((s,e)=>s+(e.km||0),0);
+  const wKmV=we.reduce((s,e)=>s+(e.km||0)*(e.kmRate||0),0);
+  const now=new Date();
+  const me=S.entries.filter(e=>{ const d=new Date(e.date); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); });
+  const mRev=me.reduce((s,e)=>s+(e.hours*e.rate)+(e.km*e.kmRate),0);
+  const mHrs=me.reduce((s,e)=>s+e.hours,0);
+  document.getElementById('m-week').textContent=wHrs.toFixed(1)+'u';
+  document.getElementById('m-week-pct').textContent=`${Math.round((wHrs/40)*100)}% van 40u`;
+  document.getElementById('m-revenue').textContent=fmtE(wRev);
+  document.getElementById('m-km').textContent=wKm+' km';
+  document.getElementById('m-km-val').textContent=fmtE(wKmV)+' vergoeding';
+  document.getElementById('m-month-rev').textContent=fmtE(mRev);
+  document.getElementById('m-month-hrs').textContent=mHrs.toFixed(1)+'u geregistreerd';
+
+  const pt=S.projects.map(p=>({...p,
+    hrs:we.filter(e=>e.projectId===p.id).reduce((s,e)=>s+e.hours,0),
+    rev:we.filter(e=>e.projectId===p.id).reduce((s,e)=>s+(e.hours*e.rate)+(e.km*e.kmRate),0),
+  })).filter(p=>p.hrs>0||p.rev>0).sort((a,b)=>b.rev-a.rev||b.hrs-a.hrs);
+  const mx=pt.length?Math.max(...pt.map(p=>p.rev||p.hrs)):1;
+  const barsEl=document.getElementById('proj-bars');
+  if(!pt.length){ barsEl.innerHTML='<div class="empty">Voer uren in om hier een overzicht te zien.</div>'; }
+  else {
+    barsEl.innerHTML=pt.map(p=>{
+      const rel=S.relations.find(r=>r.id===p.relationId);
+      return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <span style="font-size:13px;width:100px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}</span>
+        ${rel?`<span class="badge ${COLORS[rel.color]?.cls||'b-blue'}" style="font-size:10px;flex-shrink:0;">${rel.name}</span>`:''}
+        <div class="proj-bar-wrap"><div class="proj-bar" style="width:${Math.round(((p.rev||p.hrs)/mx)*100)}%;background:${COLORS[p.color]?.bar||'#378ADD'}"></div></div>
+        <span style="font-size:12px;color:var(--text2);width:48px;text-align:right;flex-shrink:0;">${p.hrs.toFixed(1)}u</span>
+        ${p.rev>0?`<span class="tag-euro">${fmtE(p.rev)}</span>`:''}
+      </div>`;
+    }).join('');
+  }
+
+  const recent=[...S.entries].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+  const log=document.getElementById('recent-log');
+  if(!recent.length){ log.innerHTML='<tr><td colspan="7" class="empty">Nog geen invoer.</td></tr>'; return; }
+  log.innerHTML=recent.map(e=>{
+    const p=S.projects.find(p=>p.id===e.projectId);
+    const rel=p&&p.relationId?S.relations.find(r=>r.id===p.relationId):null;
+    const bedrag=e.hours*e.rate+(e.km||0)*(e.kmRate||0);
+    return `<tr>
+      <td style="color:var(--text2);white-space:nowrap">${new Date(e.date).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}</td>
+      <td>${rel?`<span class="badge ${COLORS[rel.color]?.cls||'b-blue'}">${rel.name}</span>`:'<span style="color:var(--text3);font-size:12px;">—</span>'}</td>
+      <td>${p?`<span class="badge ${COLORS[p.color]?.cls||'b-blue'}">${p.name}</span>`:'—'}</td>
+      <td style="font-weight:500">${e.hours>0?e.hours.toFixed(1)+'u':'—'}</td>
+      <td>${bedrag>0?fmtE(bedrag):'—'}</td>
+      <td style="color:var(--text2)">${e.km>0?e.km+' km':'—'}</td>
+      <td style="color:var(--text2);font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${e.desc||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderProjTable() {
+  const wd=weekDates(0).map(fmtDate);
+  const tbody=document.getElementById('proj-table-body');
+  if(!S.projects.length){ tbody.innerHTML='<tr><td colspan="8" class="empty">Nog geen projecten.</td></tr>'; return; }
+  tbody.innerHTML=S.projects.map(p=>{
+    const rel=p.relationId?S.relations.find(r=>r.id===p.relationId):null;
+    const pe=S.entries.filter(e=>e.projectId===p.id);
+    const tHrs=pe.reduce((s,e)=>s+e.hours,0);
+    const tRev=pe.reduce((s,e)=>s+(e.hours*e.rate)+(e.km*e.kmRate),0);
+    const tKm=pe.reduce((s,e)=>s+(e.km||0),0);
+    return `<tr>
+      <td><span class="badge ${COLORS[p.color]?.cls||'b-blue'}">${p.name}</span></td>
+      <td>${rel?`<span class="badge ${COLORS[rel.color]?.cls||'b-blue'}">${rel.name}</span>`:'<span style="color:var(--text3);font-size:12px;">—</span>'}</td>
+      <td>${p.rate>0?`<span class="tag-euro">${fmtE(p.rate)}/u</span>`:'<span style="color:var(--text3);font-size:12px;">—</span>'}</td>
+      <td>${p.kmRate>0?`<span class="tag-km">${fmtE(p.kmRate)}/km</span>`:'<span style="color:var(--text3);font-size:12px;">—</span>'}</td>
+      <td style="font-weight:500">${tHrs.toFixed(1)}u</td>
+      <td>${tRev>0?fmtE(tRev):'—'}</td>
+      <td style="color:var(--text2)">${tKm>0?tKm+' km':'—'}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteProject(${p.id})">Verwijder</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderRelCards() {
+  const grid=document.getElementById('rel-cards-grid');
+  const empty=document.getElementById('rel-empty');
+  if(!S.relations.length){ grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  const wd=weekDates(0).map(fmtDate);
+  grid.innerHTML=S.relations.map(r=>{
+    const c=COLORS[r.color]||COLORS.blue;
+    const projs=S.projects.filter(p=>p.relationId===r.id);
+    const re=S.entries.filter(e=>projs.some(p=>p.id===e.projectId));
+    const tHrs=re.reduce((s,e)=>s+e.hours,0);
+    const tRev=re.reduce((s,e)=>s+(e.hours*e.rate)+(e.km*e.kmRate),0);
+    const tKm=re.reduce((s,e)=>s+(e.km||0),0);
+    const wRev=re.filter(e=>wd.includes(e.date)).reduce((s,e)=>s+(e.hours*e.rate)+(e.km*e.kmRate),0);
+    const badges=projs.map(p=>`<span class="badge ${COLORS[p.color]?.cls||'b-blue'}">${p.name}</span>`).join(' ');
+    return `<div class="rel-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div class="avatar" style="background:${c.ab};color:${c.at};">${initials(r.name)}</div>
+        <div><div style="font-size:14px;font-weight:600;">${r.name}</div>${r.contact?`<div style="font-size:12px;color:var(--text2);">${r.contact}</div>`:''}</div>
+      </div>
+      <hr class="div">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <div><div style="font-size:11px;color:var(--text2);margin-bottom:2px;">Totaal omzet</div><div style="font-size:15px;font-weight:600;">${fmtE(tRev)}</div></div>
+        <div><div style="font-size:11px;color:var(--text2);margin-bottom:2px;">Deze week</div><div style="font-size:15px;font-weight:600;">${fmtE(wRev)}</div></div>
+        <div><div style="font-size:11px;color:var(--text2);margin-bottom:2px;">Totaal uren</div><div style="font-size:14px;font-weight:500;">${tHrs.toFixed(1)}u</div></div>
+        <div><div style="font-size:11px;color:var(--text2);margin-bottom:2px;">Totaal km</div><div style="font-size:14px;font-weight:500;">${tKm>0?tKm+' km':'—'}</div></div>
+      </div>
+      ${projs.length?`<div class="chip-list" style="margin-bottom:10px;">${badges}</div>`:'<div style="font-size:12px;color:var(--text3);margin-bottom:10px;">Geen projecten gekoppeld</div>'}
+      <button class="btn btn-sm btn-danger" onclick="deleteRelation(${r.id})">Verwijder</button>
+    </div>`;
+  }).join('');
+}
+
+function exportCSV() {
+  if(!S.entries.length){ alert('Geen invoer om te exporteren.'); return; }
+  const rows=[['Datum','Relatie','Project','Uren','Uurtarief','Bedrag uren','Km','Km-tarief','Bedrag km','Totaal','Omschrijving']];
+  [...S.entries].sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>{
+    const p=S.projects.find(p=>p.id===e.projectId);
+    const rel=p&&p.relationId?S.relations.find(r=>r.id===p.relationId):null;
+    const uB=e.hours*e.rate, kB=(e.km||0)*(e.kmRate||0);
+    rows.push([e.date,rel?rel.name:'',p?p.name:'',e.hours,e.rate,uB.toFixed(2),e.km||0,e.kmRate||0,kB.toFixed(2),(uB+kB).toFixed(2),e.desc||'']);
+  });
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download='uren-export.csv'; a.click();
+}
+
+load();
+document.getElementById('inp-date').value=fmtDate(new Date());
+populateRelSel();
+renderDashboard();
+</script>
+</body>
+</html>
